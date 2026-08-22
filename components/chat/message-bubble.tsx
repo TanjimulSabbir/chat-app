@@ -3,41 +3,60 @@
 import { Check, CheckCheck, Clock, AlertCircle } from "lucide-react";
 import { cn, formatMessageTime, initials, stringToHue } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import type { Message } from "@/lib/types";
+
+/** A confirmed server Message and an in-flight/failed local bubble, normalized to one shape for rendering. */
+export interface BubbleData {
+  id: string;
+  senderId: string;
+  text: string;
+  createdAt: string;
+  status?: "sending" | "failed";
+}
 
 interface MessageBubbleProps {
-  message: Message;
+  bubble: BubbleData;
+  senderName: string;
   isMine: boolean;
   showSender: boolean;
   isGroup: boolean;
+  onRetry?: () => void;
+  onDismiss?: () => void;
 }
 
-export function MessageBubble({ message, isMine, showSender, isGroup }: MessageBubbleProps) {
-  const hue = stringToHue(message.senderId);
+export function MessageBubble({
+  bubble,
+  senderName,
+  isMine,
+  showSender,
+  isGroup,
+  onRetry,
+  onDismiss,
+}: MessageBubbleProps) {
+  const hue = stringToHue(bubble.senderId);
+  const failed = bubble.status === "failed";
 
   return (
     <div className={cn("flex items-end gap-2", isMine ? "flex-row-reverse" : "flex-row")}>
       {isGroup && !isMine ? (
         <Avatar className={cn("h-6 w-6 shrink-0", !showSender && "opacity-0")}>
           <AvatarFallback className="text-[9px]" style={{ backgroundColor: `hsl(${hue} 70% 42%)` }}>
-            {initials(message.senderName)}
+            {initials(senderName)}
           </AvatarFallback>
         </Avatar>
       ) : null}
 
       <div className={cn("flex max-w-[75%] flex-col gap-0.5 sm:max-w-[60%]", isMine ? "items-end" : "items-start")}>
         {isGroup && !isMine && showSender && (
-          <span className="px-1 text-[11px] font-medium text-muted-foreground">{message.senderName}</span>
+          <span className="px-1 text-[11px] font-medium text-muted-foreground">{senderName}</span>
         )}
         <div
           className={cn(
             "whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
-            isMine
-              ? "rounded-br-sm bg-primary text-primary-foreground"
-              : "rounded-bl-sm bg-surface-2 text-foreground"
+            isMine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-surface-2 text-foreground",
+            failed && "bg-destructive/10 text-foreground ring-1 ring-destructive/40"
           )}
         >
-          {message.text}
+          {bubble.text}
         </div>
         <div
           className={cn(
@@ -45,17 +64,26 @@ export function MessageBubble({ message, isMine, showSender, isGroup }: MessageB
             isMine && "flex-row-reverse"
           )}
         >
-          <span>{formatMessageTime(message.createdAt)}</span>
-          {isMine && <MessageStatusIcon status={message.status} />}
+          <span>{formatMessageTime(bubble.createdAt)}</span>
+          {isMine && <MessageStatusIcon status={bubble.status} />}
+          {failed && (
+            <>
+              <button onClick={onRetry} className="font-medium text-destructive underline-offset-2 hover:underline">
+                Retry
+              </button>
+              <button onClick={onDismiss} className="text-muted-foreground underline-offset-2 hover:underline">
+                Dismiss
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-function MessageStatusIcon({ status }: { status?: Message["status"] }) {
+function MessageStatusIcon({ status }: { status?: BubbleData["status"] }) {
   if (status === "sending") return <Clock className="h-3 w-3" />;
   if (status === "failed") return <AlertCircle className="h-3 w-3 text-destructive" />;
-  if (status === "sent") return <Check className="h-3 w-3" />;
   return <CheckCheck className="h-3 w-3 text-mint" />;
 }

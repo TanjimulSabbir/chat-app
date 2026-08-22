@@ -5,25 +5,20 @@ import { ArrowLeft, Users, Info, Wifi, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth/auth-provider";
 import { useSocket } from "@/lib/socket/socket-provider";
 import { initials, stringToHue } from "@/lib/utils";
 import { GroupInfoSheet } from "@/components/chat/group-info-sheet";
 import type { Conversation } from "@/lib/types";
 
 export function ChatHeader({ conversation }: { conversation: Conversation }) {
-  const { user } = useAuth();
   const { status } = useSocket();
   const [infoOpen, setInfoOpen] = useState(false);
 
   const isGroup = conversation.type === "group";
-  const name = isGroup
-    ? (conversation.name ?? "Unnamed group")
-    : (conversation.members.find((m) => m._id !== user?._id)?.name ??
-      "Unknown user");
+  const name = isGroup ? conversation.name : conversation.participant.name;
   const subtitle = isGroup
-    ? `${conversation.members.length} members`
-    : (conversation.members.find((m) => m._id !== user?._id)?.phone ?? "");
+    ? `${conversation.participants.length} members`
+    : conversation.participant.phone;
   const hue = stringToHue(conversation._id);
 
   return (
@@ -53,7 +48,8 @@ export function ChatHeader({ conversation }: { conversation: Conversation }) {
         </button>
 
         <div
-          title={status === "connected" ? "Live" : "Reconnecting…"}
+          title={status === "connected" ? "Live" : status === "connecting" ? "Connecting…" : "Reconnecting…"}
+          role="status"
           className="hidden items-center gap-1 rounded-full border border-border px-2 py-1 text-[11px] text-muted-foreground sm:flex"
         >
           {status === "connected" ? (
@@ -61,27 +57,18 @@ export function ChatHeader({ conversation }: { conversation: Conversation }) {
           ) : (
             <WifiOff className="h-3 w-3 animate-pulse text-accent" />
           )}
-          {status === "connected" ? "Live" : "Reconnecting"}
+          {status === "connected" ? "Live" : status === "connecting" ? "Connecting" : "Reconnecting"}
         </div>
 
         {isGroup && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setInfoOpen(true)}
-            aria-label="Group info"
-          >
+          <Button variant="ghost" size="icon" onClick={() => setInfoOpen(true)} aria-label="Group info">
             <Info className="h-4.5 w-4.5" />
           </Button>
         )}
       </div>
 
-      {isGroup && (
-        <GroupInfoSheet
-          conversation={conversation}
-          open={infoOpen}
-          onOpenChange={setInfoOpen}
-        />
+      {conversation.type === "group" && (
+        <GroupInfoSheet conversation={conversation} open={infoOpen} onOpenChange={setInfoOpen} />
       )}
     </>
   );

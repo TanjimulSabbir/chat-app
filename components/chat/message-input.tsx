@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function MessageInput({ conversationId }: { conversationId: string }) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const { mutate, isPending } = useSendMessage(conversationId);
+  const { mutate } = useSendMessage(conversationId);
 
   const canSend = value.trim().length > 0;
 
@@ -44,6 +44,7 @@ export function MessageInput({ conversationId }: { conversationId: string }) {
           }}
           onKeyDown={handleKeyDown}
           placeholder="Write a message…"
+          aria-label="Message"
           rows={1}
           className="min-h-[36px] flex-1 border-0 bg-transparent p-0 py-1.5 shadow-none focus-visible:ring-0"
         />
@@ -57,7 +58,6 @@ export function MessageInput({ conversationId }: { conversationId: string }) {
           <SendHorizonal className="h-4 w-4" />
         </Button>
       </div>
-      {isPending && <p className="mt-1.5 pl-1 text-[11px] text-muted-foreground">Sending…</p>}
     </div>
   );
 }

@@ -5,13 +5,13 @@ import { useEffect } from "react";
 import { listConversations } from "@/lib/api/conversations";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { useSocket } from "@/lib/socket/socket-provider";
-import type {
-  ChatConversation,
-  ConversationUpdatedPayload,
-  Message,
-} from "@/lib/types";
+import type { Conversation, ConversationUpdatedPayload, Message } from "@/lib/types";
 
 export const conversationsKey = ["conversations"] as const;
+
+function byRecency(a: Conversation, b: Conversation) {
+  return +new Date(b.updatedAt) - +new Date(a.updatedAt);
+}
 
 export function useConversations() {
   const { token } = useAuth();
@@ -28,31 +28,31 @@ export function useConversations() {
     if (!socket) return;
 
     const onMessage = (message: Message) => {
-      queryClient.setQueryData<ChatConversation[]>(conversationsKey, (prev) => {
+      queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => {
         if (!prev) return prev;
         const next = prev.map((c) =>
           c._id === message.conversation
-            ? { ...c, lastMessage: message, updatedAt: message.createdAt }
-            : c,
+            ? {
+                ...c,
+                lastMessage: { text: message.text, sender: message.sender, createdAt: message.createdAt },
+                updatedAt: message.createdAt,
+              }
+            : c
         );
-        return next.sort(
-          (a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt),
-        );
+        return next.sort(byRecency);
       });
     };
 
-    const onConversationUpdated = (payload: ConversationUpdatedPayload) => {
-      queryClient.setQueryData<ChatConversation[]>(conversationsKey, (prev) => {
+    // Fires with the group Conversation object directly (created, renamed,
+    // or membership/admin changes) — not wrapped in an envelope.
+    const onConversationUpdated = (conversation: ConversationUpdatedPayload) => {
+      queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => {
         if (!prev) return prev;
-        const exists = prev.some((c) => c._id === payload.conversation._id);
+        const exists = prev.some((c) => c._id === conversation._id);
         const next = exists
-          ? prev.map((c) =>
-              c._id === payload.conversation._id ? payload.conversation : c,
-            )
-          : [payload.conversation, ...prev];
-        return next.sort(
-          (a, b) => +new Date(b) - +new Date(a.updatedAt),
-        );
+          ? prev.map((c) => (c._id === conversation._id ? conversation : c))
+          : [conversation, ...prev];
+        return next.sort(byRecency);
       });
     };
 

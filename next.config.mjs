@@ -4,6 +4,8 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
+
+  allowedDevOrigins: ["10.146.74.235"],
 };
 
 export default nextConfig;

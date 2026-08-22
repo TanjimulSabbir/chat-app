@@ -122,7 +122,7 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
                 const isMine = bubble.senderId === user?._id;
                 return (
                   <MessageBubble
-                    key={bubble.id}
+                    key={bubble.createdAt}
                     bubble={bubble}
                     senderName={nameById.get(bubble.senderId) ?? "Unknown"}
                     isMine={isMine}

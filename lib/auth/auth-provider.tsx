@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         clearSession();
         setToken(null);
         setUser(null);
-        router.push("/login");
+        router.replace("/login");
       },
     }),
     [user, token, ready, router]

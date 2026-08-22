@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function MessageInput({ conversationId }: { conversationId: string }) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const { mutate, isPending } = useSendMessage(conversationId);
+  const { mutate } = useSendMessage(conversationId);
 
   const canSend = value.trim().length > 0;
 
@@ -57,7 +57,6 @@ export function MessageInput({ conversationId }: { conversationId: string }) {
           <SendHorizonal className="h-4 w-4" />
         </Button>
       </div>
-      {isPending && <p className="mt-1.5 pl-1 text-[11px] text-muted-foreground">Sending…</p>}
     </div>
   );
 }

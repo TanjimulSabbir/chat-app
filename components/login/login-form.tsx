@@ -23,7 +23,7 @@ export function LoginForm() {
     mutationFn: () => login({ phone: phone.trim(), name: name.trim() }),
     onSuccess: (res) => {
       signIn(res.token, res.user);
-      router.push(searchParams.get("next") ?? "/chat");
+      router.push("/chat");
     },
     onError: (err) => {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");

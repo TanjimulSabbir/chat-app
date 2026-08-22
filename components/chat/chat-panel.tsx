@@ -6,6 +6,7 @@ import { MessageList } from "@/components/chat/message-list";
 import { MessageInput } from "@/components/chat/message-input";
 import { ChatEmptyState } from "@/components/chat/empty-state";
 import { ChatHeaderSkeleton } from "@/lib/skeletons/chat-header-skeleton";
+import { MessageListSkeleton } from "@/lib/skeletons/message-list-skeleton";
 
 export function ChatPanel({
   conversationId,
@@ -14,19 +15,34 @@ export function ChatPanel({
   conversationId: string | null;
   onCompose: () => void;
 }) {
-  const { data: conversations, isLoading } = useConversations();
+  const { data: conversations, isLoading, isError } = useConversations();
 
   if (!conversationId) {
     return <ChatEmptyState onCompose={onCompose} />;
   }
 
-  const conversation = conversations?.find((c) => c._id === conversationId);
-
-  if (isLoading || !conversation) {
+  if (isLoading) {
     return (
       <div className="flex h-full flex-col">
         <ChatHeaderSkeleton />
-        <div className="flex-1" />
+        <MessageListSkeleton />
+      </div>
+    );
+  }
+
+  const conversation = conversations?.find((c) => c._id === conversationId);
+
+  if (isError || !conversation) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="text-sm font-medium">
+          {isError ? "Couldn't load your conversations." : "That conversation couldn't be found."}
+        </p>
+        <p className="max-w-xs text-xs text-muted-foreground">
+          {isError
+            ? "Check your connection and try again."
+            : "It may have been deleted, or you may no longer be a member."}
+        </p>
       </div>
     );
   }

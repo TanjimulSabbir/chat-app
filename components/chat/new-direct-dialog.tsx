@@ -26,8 +26,6 @@ export function NewDirectDialog({
   const { data, isFetching } = useUserSearch(query);
   const { mutate, isPending } = useStartDirectConversation();
 
-  console.log(data, "data");
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

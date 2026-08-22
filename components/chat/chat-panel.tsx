@@ -10,13 +10,6 @@ import { ChatHeaderSkeleton } from "@/lib/skeletons/chat-header-skeleton";
 import { MessageListSkeleton } from "@/lib/skeletons/message-list-skeleton";
 import { useUiStore } from "@/lib/store/ui-store";
 
-/**
- * Marks `conversationId` as the currently open conversation for as long as
- * this panel is mounted, and clears its unread badge — both on open and
- * again whenever the tab regains focus while it's already open (so a
- * message that arrived while the tab was backgrounded doesn't leave a
- * stale badge behind).
- */
 function useTrackActiveConversation(conversationId: string | null) {
   const setActiveConversation = useUiStore((s) => s.setActiveConversation);
   const clearUnread = useUiStore((s) => s.clearUnread);

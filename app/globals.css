@@ -43,9 +43,6 @@
 
 @layer base {
   :root {
-    /* PulseChat token system — deep indigo-ink surface,
-       signal-amber + pulse-coral accents */
-
     --background: 240 38% 11%;
     --foreground: 42 33% 93%;
 

@@ -12,11 +12,9 @@ export const metadata: Metadata = {
     "PulseChat is a fast, focused 1:1 and group messaging app: instant delivery, clear read state, and zero clutter.",
 };
 
-// Fully static server component — no client JS required to render the
-// above-the-fold content, only the small PulseDemo island hydrates.
 export default function LandingPage() {
   return (
-    <main className="bg-background">
+    <main className="bg-background mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16 flex min-h-screen w-full flex-col">
       <LandingNav />
       <Hero />
       <Workflow />

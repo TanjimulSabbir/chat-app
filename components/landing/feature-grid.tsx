@@ -35,7 +35,7 @@ const FEATURES = [
 
 export function FeatureGrid() {
   return (
-    <section id="features" className="container py-20 md:py-28">
+    <section id="features" className="global-container py-20 md:py-28">
       <div className="mx-auto max-w-xl text-center">
         <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
           Built for the conversation, not around it

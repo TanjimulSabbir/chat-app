@@ -19,7 +19,7 @@ const STEPS = [
 export function Workflow() {
   return (
     <section id="how-it-works" className="border-y border-border bg-surface/40 py-20 md:py-28">
-      <div className="container">
+      <div className="global-container">
         <div className="mx-auto max-w-xl text-center">
           <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
             From phone number to first message, in three steps

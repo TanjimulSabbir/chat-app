@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <main className="bg-background mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16 flex min-h-screen w-full flex-col">
+    <main className="bg-background">
       <LandingNav />
       <Hero />
       <Workflow />

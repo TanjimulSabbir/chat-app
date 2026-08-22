@@ -5,6 +5,10 @@ import { toast } from "sonner";
 import { sendMessage } from "@/lib/api/messages";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { appendSentMessage } from "@/lib/hooks/use-messages";
+import { conversationsKey } from "@/lib/hooks/use-conversations";
+import { useUiStore } from "@/lib/store/ui-store";
+import { playOutgoingSound } from "@/lib/notifications/sound";
+import type { Conversation } from "@/lib/types";
 
 /**
  * A locally-owned optimistic bubble. This is intentionally a separate type
@@ -73,6 +77,22 @@ export function useSendMessage(conversationId: string | null) {
         const saved = await sendMessage(token as string, { conversationId, text });
         appendSentMessage(queryClient, conversationId, saved);
         setPending((prev) => prev.filter((m) => m.clientId !== clientId));
+
+        // Update the sidebar preview immediately rather than waiting for the
+        // socket echo of our own message — keeps the list feeling instant
+        // even on a slow or momentarily-lagging connection. The eventual
+        // `message:new` echo is deduped by _id, so this never double-applies.
+        queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => {
+          if (!prev) return prev;
+          const next = prev.map((c) =>
+            c._id === conversationId
+              ? { ...c, lastMessage: { text: saved.text, sender: saved.sender, createdAt: saved.createdAt }, updatedAt: saved.createdAt }
+              : c
+          );
+          return next.sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
+        });
+
+        if (!useUiStore.getState().soundMuted) playOutgoingSound();
         return saved;
       } catch (err) {
         setPending((prev) =>

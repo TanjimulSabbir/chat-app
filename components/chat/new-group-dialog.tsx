@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useUserSearch } from "@/lib/hooks/use-user-search";
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useCreateGroup } from "@/lib/hooks/use-conversation-mutations";
 import { initials, stringToHue } from "@/lib/utils";
 import type { User } from "@/lib/types";
@@ -30,7 +31,7 @@ export function NewGroupDialog({
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<User[]>([]);
-  const { data, isFetching } = useUserSearch(query);
+  const { data, isFetching } = useUserSearch(useDebouncedValue(query));
   const { mutate, isPending } = useCreateGroup();
 
   const results = (data ?? []).filter(

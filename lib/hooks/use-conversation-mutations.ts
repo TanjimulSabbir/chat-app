@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { conversationsKey } from "@/lib/hooks/use-conversations";
 import type { Conversation, GroupConversation } from "@/lib/types";
 import { ApiError } from "@/lib/api/client";
+import { markSelfAction } from "@/lib/notifications/self-action-guard";
 
 function upsertGroup(prev: Conversation[] | undefined, conversation: GroupConversation) {
   const list = prev ?? [];
@@ -59,9 +60,12 @@ export function useCreateGroup() {
     mutationFn: (input: { name: string; participantIds: string[] }) =>
       createGroup(token as string, input),
     onSuccess: (conversation) => {
+      markSelfAction(conversation._id, "created");
       queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => upsertGroup(prev, conversation));
       router.push(`/chat?c=${conversation._id}`);
-      toast.success(`"${conversation.name}" created`);
+      toast.success(`"${conversation.name}" created`, {
+        description: `${conversation.participants.length} members`,
+      });
     },
     onError: (err) => toast.error(messageFor(err, "Couldn't create the group")),
   });
@@ -74,8 +78,9 @@ export function useRenameGroup(conversationId: string) {
   return useMutation({
     mutationFn: (name: string) => renameGroup(token as string, conversationId, name),
     onSuccess: (conversation) => {
+      markSelfAction(conversationId, "renamed");
       queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => upsertGroup(prev, conversation));
-      toast.success("Group renamed");
+      toast.success(`Group renamed to "${conversation.name}"`);
     },
     onError: (err) => toast.error(messageFor(err, "Couldn't rename the group")),
   });
@@ -86,10 +91,16 @@ export function useAddParticipants(conversationId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userIds: string[]) => addParticipants(token as string, conversationId, userIds),
-    onSuccess: (conversation) => {
+    /** `names` mirrors `userIds` positionally so the toast can name who was added. */
+    mutationFn: ({ userIds }: { userIds: string[]; names: string[] }) =>
+      addParticipants(token as string, conversationId, userIds),
+    onSuccess: (conversation, variables) => {
+      markSelfAction(conversationId, "members_changed");
       queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => upsertGroup(prev, conversation));
-      toast.success("Members added");
+      const { names } = variables;
+      toast.success(
+        names.length === 1 ? `${names[0]} added to the group` : `${names.length} members added`
+      );
     },
     onError: (err) => toast.error(messageFor(err, "Couldn't add members")),
   });
@@ -101,8 +112,10 @@ export function useRemoveParticipant(conversationId: string) {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: (userId: string) => removeParticipant(token as string, conversationId, userId),
-    onSuccess: (conversation, userId) => {
+    mutationFn: ({ userId }: { userId: string; name: string }) =>
+      removeParticipant(token as string, conversationId, userId),
+    onSuccess: (conversation, { userId, name }) => {
+      markSelfAction(conversationId, "members_changed");
       if (userId === user?._id) {
         queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) =>
           (prev ?? []).filter((c) => c._id !== conversationId)
@@ -111,11 +124,13 @@ export function useRemoveParticipant(conversationId: string) {
         toast.success("You left the group");
       } else {
         queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => upsertGroup(prev, conversation));
-        toast.success("Member removed");
+        toast.success(`${name} removed from the group`);
       }
     },
-    onError: (err, userId) =>
-      toast.error(messageFor(err, userId === user?._id ? "Couldn't leave the group" : "Couldn't remove that member")),
+    onError: (err, { userId, name }) =>
+      toast.error(
+        messageFor(err, userId === user?._id ? "Couldn't leave the group" : `Couldn't remove ${name}`)
+      ),
   });
 }
 
@@ -124,11 +139,13 @@ export function usePromoteAdmin(conversationId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: string) => promoteAdmin(token as string, conversationId, userId),
-    onSuccess: (conversation) => {
+    mutationFn: ({ userId }: { userId: string; name: string }) =>
+      promoteAdmin(token as string, conversationId, userId),
+    onSuccess: (conversation, { name }) => {
+      markSelfAction(conversationId, "admins_changed");
       queryClient.setQueryData<Conversation[]>(conversationsKey, (prev) => upsertGroup(prev, conversation));
-      toast.success("Member promoted to admin");
+      toast.success(`${name} added as admin`);
     },
-    onError: (err) => toast.error(messageFor(err, "Couldn't promote that member")),
+    onError: (err, { name }) => toast.error(messageFor(err, `Couldn't promote ${name}`)),
   });
 }

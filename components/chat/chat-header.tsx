@@ -48,7 +48,8 @@ export function ChatHeader({ conversation }: { conversation: Conversation }) {
         </button>
 
         <div
-          title={status === "connected" ? "Live" : "Reconnecting…"}
+          title={status === "connected" ? "Live" : status === "connecting" ? "Connecting…" : "Reconnecting…"}
+          role="status"
           className="hidden items-center gap-1 rounded-full border border-border px-2 py-1 text-[11px] text-muted-foreground sm:flex"
         >
           {status === "connected" ? (
@@ -56,7 +57,7 @@ export function ChatHeader({ conversation }: { conversation: Conversation }) {
           ) : (
             <WifiOff className="h-3 w-3 animate-pulse text-accent" />
           )}
-          {status === "connected" ? "Live" : "Reconnecting"}
+          {status === "connected" ? "Live" : status === "connecting" ? "Connecting" : "Reconnecting"}
         </div>
 
         {isGroup && (

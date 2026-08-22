@@ -34,6 +34,7 @@ import {
   useRenameGroup,
 } from "@/lib/hooks/use-conversation-mutations";
 import { useUserSearch } from "@/lib/hooks/use-user-search";
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import type { GroupConversation } from "@/lib/types";
 
 export function GroupInfoSheet({
@@ -56,7 +57,7 @@ export function GroupInfoSheet({
   const remove = useRemoveParticipant(conversation._id);
   const promote = usePromoteAdmin(conversation._id);
   const add = useAddParticipants(conversation._id);
-  const { data: candidates, isFetching } = useUserSearch(addQuery);
+  const { data: candidates, isFetching } = useUserSearch(useDebouncedValue(addQuery));
 
   // Keep the rename draft in sync if the group is renamed elsewhere.
   useEffect(() => {
@@ -157,7 +158,12 @@ export function GroupInfoSheet({
               <button
                 key={u._id}
                 disabled={add.isPending}
-                onClick={() => add.mutate([u._id], { onSuccess: () => setAddQuery("") })}
+                onClick={() =>
+                  add.mutate(
+                    { userIds: [u._id], names: [u.name] },
+                    { onSuccess: () => setAddQuery("") }
+                  )
+                }
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2 disabled:opacity-50"
               >
                 <Avatar className="h-7 w-7">
@@ -198,7 +204,7 @@ export function GroupInfoSheet({
                     size="icon"
                     variant="ghost"
                     disabled={promote.isPending}
-                    onClick={() => promote.mutate(m._id)}
+                    onClick={() => promote.mutate({ userId: m._id, name: m.name })}
                     title="Promote to admin"
                   >
                     <ShieldPlus className="h-4 w-4" />
@@ -209,7 +215,7 @@ export function GroupInfoSheet({
                     size="icon"
                     variant="ghost"
                     disabled={remove.isPending}
-                    onClick={() => remove.mutate(m._id)}
+                    onClick={() => remove.mutate({ userId: m._id, name: m.name })}
                     title={isSelf ? "Leave group" : "Remove member"}
                   >
                     {isSelf ? <LogOut className="h-4 w-4" /> : <UserMinus className="h-4 w-4" />}

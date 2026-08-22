@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useConversations } from "@/lib/hooks/use-conversations";
 import { ChatHeader } from "@/components/chat/chat-header";
 import { MessageList } from "@/components/chat/message-list";
@@ -7,6 +8,32 @@ import { MessageInput } from "@/components/chat/message-input";
 import { ChatEmptyState } from "@/components/chat/empty-state";
 import { ChatHeaderSkeleton } from "@/lib/skeletons/chat-header-skeleton";
 import { MessageListSkeleton } from "@/lib/skeletons/message-list-skeleton";
+import { useUiStore } from "@/lib/store/ui-store";
+
+/**
+ * Marks `conversationId` as the currently open conversation for as long as
+ * this panel is mounted, and clears its unread badge — both on open and
+ * again whenever the tab regains focus while it's already open (so a
+ * message that arrived while the tab was backgrounded doesn't leave a
+ * stale badge behind).
+ */
+function useTrackActiveConversation(conversationId: string | null) {
+  const setActiveConversation = useUiStore((s) => s.setActiveConversation);
+  const clearUnread = useUiStore((s) => s.clearUnread);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    setActiveConversation(conversationId);
+    clearUnread(conversationId);
+
+    const onFocus = () => clearUnread(conversationId);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      setActiveConversation(null);
+    };
+  }, [conversationId, setActiveConversation, clearUnread]);
+}
 
 export function ChatPanel({
   conversationId,
@@ -16,6 +43,7 @@ export function ChatPanel({
   onCompose: () => void;
 }) {
   const { data: conversations, isLoading, isError } = useConversations();
+  useTrackActiveConversation(conversationId);
 
   if (!conversationId) {
     return <ChatEmptyState onCompose={onCompose} />;

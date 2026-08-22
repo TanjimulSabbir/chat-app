@@ -15,6 +15,7 @@ separately if you'd rather submit two distinct URLs.
 - **Tailwind CSS** with a hand-rolled shadcn-style primitive set (`components/ui`) — no external UI package, so the design tokens in `app/globals.css` drive every component directly
 - **TanStack Query** for all server state (conversations, messages, user search), with the socket layer writing straight into its cache so REST and real-time data never fight each other
 - **Socket.io client** for live message delivery and conversation updates
+- **Zustand** for small, ephemeral/persisted UI state that doesn't belong in the query cache — unread counts, active-conversation tracking, and sound/notification preferences (`lib/store/ui-store.ts`)
 - **Zustand-free auth**: a small cookie-backed `AuthProvider` + Next.js `middleware.ts` for route protection (keeps the login/chat redirect logic server-verifiable instead of a client-only flash)
 
 ## Project structure

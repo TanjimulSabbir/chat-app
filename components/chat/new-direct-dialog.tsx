@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useUserSearch } from "@/lib/hooks/use-user-search";
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useStartDirectConversation } from "@/lib/hooks/use-conversation-mutations";
 import { initials, stringToHue } from "@/lib/utils";
 
@@ -23,7 +24,7 @@ export function NewDirectDialog({
   onOpenChange: (v: boolean) => void;
 }) {
   const [query, setQuery] = useState("");
-  const { data, isFetching } = useUserSearch(query);
+  const { data, isFetching } = useUserSearch(useDebouncedValue(query));
   const { mutate, isPending } = useStartDirectConversation();
 
   return (

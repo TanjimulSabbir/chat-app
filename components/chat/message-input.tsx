@@ -44,6 +44,7 @@ export function MessageInput({ conversationId }: { conversationId: string }) {
           }}
           onKeyDown={handleKeyDown}
           placeholder="Write a message…"
+          aria-label="Message"
           rows={1}
           className="min-h-[36px] flex-1 border-0 bg-transparent p-0 py-1.5 shadow-none focus-visible:ring-0"
         />

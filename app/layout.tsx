@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "PulseChat — real-time messaging, done right",
   description:
     "PulseChat is a fast, focused 1:1 and group messaging app: instant delivery, clear read state, and zero clutter.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

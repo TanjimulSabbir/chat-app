@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* PulseChat token system — deep indigo-ink surface, signal-amber + pulse-coral accents */
+    --background: 240 38% 11%;        /* #12142B */
+    --foreground: 42 33% 93%;         /* #F4F1E8 */
+
+    --surface: 243 33% 15%;           /* #191B3A */
+    --surface-2: 236 30% 20%;         /* #22254A */
+
+    --card: 243 33% 15%;
+    --card-foreground: 42 33% 93%;
+
+    --popover: 243 35% 13%;
+    --popover-foreground: 42 33% 93%;
+
+    --primary: 38 100% 56%;           /* signal amber #FFB020 */
+    --primary-foreground: 240 38% 11%;
+
+    --secondary: 236 30% 20%;
+    --secondary-foreground: 42 33% 93%;
+
+    --accent: 8 100% 67%;             /* pulse coral #FF6B57 */
+    --accent-foreground: 240 38% 11%;
+
+    --mint: 168 76% 68%;              /* #5EEAD4 */
+    --coral: 8 100% 67%;
+
+    --muted: 236 22% 22%;
+    --muted-foreground: 40 15% 70%;
+
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 42 33% 93%;
+
+    --border: 240 20% 26%;
+    --input: 240 20% 26%;
+    --ring: 38 100% 56%;
+
+    --radius: 0.9rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.35);
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted));
+    border-radius: 999px;
+  }
+  .bg-grid {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

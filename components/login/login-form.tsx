@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { login } from "@/lib/api/auth";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { ApiError } from "@/lib/api/client";
+import Link from "next/link";
 
 export function LoginForm() {
   const [phone, setPhone] = useState("");
@@ -145,10 +146,20 @@ export function LoginForm() {
         )}
       </Button>
 
-      <p className="text-center text-xs text-muted-foreground">
-        First time here? Using a new number creates your account automatically
-        — no separate sign-up.
-      </p>
+      <div className="space-y-3 pt-2 text-center text-xs text-muted-foreground border-t border-border/50">
+        <p className="text-center text-xs text-muted-foreground">
+          First time here? Using a new number creates your account automatically
+          — no separate sign-up.
+        </p>
+        <div>
+          <Link
+            href="/landing"
+            className="inline-flex items-center gap-1 text-coral transition-colors hover:text-coral/80 hover:underline font-medium"
+          >
+            Learn more about PulseChat &rarr;
+          </Link>
+        </div>
+      </div>
     </form>
   );
 }

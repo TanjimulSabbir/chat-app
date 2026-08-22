@@ -4,7 +4,7 @@ const TOKEN_COOKIE = "pc_token";
 const PROTECTED_PREFIXES = ["/chat"];
 const AUTH_ONLY_PREFIXES = ["/login"];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const token = req.cookies.get(TOKEN_COOKIE)?.value;
   const { pathname } = req.nextUrl;
 

@@ -14,7 +14,6 @@ import { useTotalUnread } from "@/lib/store/ui-store";
 
 const BASE_TITLE = "PulseChat — real-time messaging, done right";
 
-/** Reflects unread count in the tab title, e.g. "(3) PulseChat — ...", so it's visible even when the tab is backgrounded. */
 function useUnreadTabTitle() {
   const totalUnread = useTotalUnread();
   useEffect(() => {

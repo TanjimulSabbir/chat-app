@@ -1,33 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const TOKEN_COOKIE = "pc_token";
-const PROTECTED_PREFIXES = ["/chat"];
-const AUTH_ONLY_PREFIXES = ["/login"];
 
-export function proxy(req: NextRequest) {
-  const token = req.cookies.get(TOKEN_COOKIE)?.value;
-  const { pathname } = req.nextUrl;
+export function proxy(request: NextRequest) {
+  const token = request.cookies.get(TOKEN_COOKIE)?.value;
+  const { pathname, search } = request.nextUrl;
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
-  const isAuthOnly = AUTH_ONLY_PREFIXES.some((p) => pathname.startsWith(p));
+  const isChatRoute = pathname === "/chat" || pathname.startsWith("/chat/");
+  const isLoginRoute = pathname === "/login";
 
-  if (isProtected && !token) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
+  if (isChatRoute && !token) {
+    const loginUrl = request.nextUrl.clone();
+
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+
+    loginUrl.searchParams.set("next", `${pathname}${search}`);
+
+    return NextResponse.redirect(loginUrl);
   }
 
-  if (isAuthOnly && token) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/chat";
-    url.search = "";
-    return NextResponse.redirect(url);
+  if (isLoginRoute && token) {
+    const chatUrl = request.nextUrl.clone();
+
+    chatUrl.pathname = "/chat";
+    chatUrl.search = "";
+
+    return NextResponse.redirect(chatUrl);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/chat/:path*", "/login"],
+  matcher: ["/chat", "/chat/:path*", "/login"],
 };
